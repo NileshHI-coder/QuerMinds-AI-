@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind AI – Database Query Optimizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#logoGrad)" stroke-width="1.5" fill="none"/>
+          <path d="M14 8L20 11V17L14 20L8 17V11L14 8Z" fill="url(#logoGrad)" opacity="0.7"/>
+          <circle cx="14" cy="14" r="2.5" fill="white"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="2" y1="2" x2="26" y2="26">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">QueryMind <span class="brand-ai">AI</span></span>
+    </div>
+    <div class="nav-center">
+      <span class="nav-tag">SQL Performance Optimizer</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-theme" id="themeToggle" title="Toggle theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="btn-history" id="historyBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        History
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      AI-Powered · Real-time Analysis
+    </div>
+    <h1 class="hero-title">
+      Optimize Your SQL<br/>
+      <span class="gradient-text">Queries with AI</span>
+    </h1>
+    <p class="hero-sub">Paste any SQL query and get instant performance scores, problem detection, and AI-generated optimizations powered by GROQ</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">100</span><span class="stat-label">Performance Score</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Query Types</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">&lt;3s</span><span class="stat-label">Analysis Time</span></div>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- Input Panel -->
+    <div class="panel input-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="panel-icon">⌨</span>
+          SQL Query Input
+        </div>
+        <div class="panel-actions">
+          <button class="icon-btn" id="clearBtn" title="Clear query">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <select class="sample-select" id="sampleSelect">
+            <option value="">Load Sample Query</option>
+            <option value="slow_select">Slow SELECT with N+1</option>
+            <option value="missing_index">Missing Index Query</option>
+            <option value="cartesian">Cartesian JOIN</option>
+            <option value="subquery">Inefficient Subquery</option>
+            <option value="wildcard">SELECT * Wildcard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea
+          id="sqlInput"
+          class="sql-editor"
+          spellcheck="false"
+          placeholder="-- Paste your SQL query here...
+-- Example:
+SELECT * FROM orders
+WHERE customer_id IN (
+  SELECT id FROM customers WHERE country = 'US'
+)
+ORDER BY created_at DESC;"
+        ></textarea>
+      </div>
+
+      <div class="panel-footer">
+        <div class="char-count"><span id="charCount">0</span> characters</div>
+        <button class="btn-analyze" id="analyzeBtn">
+          <span class="btn-text">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+            Analyze Query
+          </span>
+          <span class="btn-loading" style="display:none">
+            <span class="spinner"></span> Analyzing...
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="ai-loader" id="aiLoader" style="display:none">
+      <div class="loader-inner">
+        <div class="loader-rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div class="loader-core">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="url(#coreGrad)" stroke-width="2">
+              <defs><linearGradient id="coreGrad"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-5 0v-15A2.5 2.5 0 0 1 9.5 2z"/>
+              <path d="M14.5 8A2.5 2.5 0 0 1 17 10.5v9a2.5 2.5 0 0 1-5 0v-9A2.5 2.5 0 0 1 14.5 8z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="loader-steps" id="loaderSteps">
+          <p class="loader-step active">🔍 Parsing SQL structure...</p>
+          <p class="loader-step">📊 Analyzing performance patterns...</p>
+          <p class="loader-step">⚡ Generating optimizations...</p>
+          <p class="loader-step">✅ Building report...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-grid" id="resultsGrid" style="display:none">
+
+      <!-- Score Card -->
+      <div class="result-card score-card" id="scoreCard">
+        <div class="card-header">
+          <span class="card-icon">🏆</span>
+          <h3>Performance Score</h3>
+        </div>
+        <div class="score-display">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fill" id="scoreRingFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+          </svg>
+          <div class="score-text">
+            <span class="score-num" id="scoreNum">--</span>
+            <span class="score-slash">/100</span>
+          </div>
+        </div>
+        <div class="score-meta">
+          <span class="score-badge" id="scoreBadge">Analyzing...</span>
+          <span class="score-improvement" id="scoreImprovement"></span>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar" id="scoreBar"></div>
+        </div>
+      </div>
+
+      <!-- Problems Card -->
+      <div class="result-card problems-card" id="problemsCard">
+        <div class="card-header">
+          <span class="card-icon">⚠️</span>
+          <h3>Problems Detected</h3>
+          <span class="badge-count" id="problemCount">0</span>
+        </div>
+        <div class="problems-list" id="problemsList"></div>
+      </div>
+
+      <!-- Suggestions Card -->
+      <div class="result-card suggestions-card" id="suggestionsCard">
+        <div class="card-header">
+          <span class="card-icon">💡</span>
+          <h3>Optimization Suggestions</h3>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </div>
+
+      <!-- Optimized Query Card -->
+      <div class="result-card query-card" id="queryCard">
+        <div class="card-header">
+          <span class="card-icon">⚡</span>
+          <h3>Optimized SQL Query</h3>
+          <div class="query-actions">
+            <button class="icon-btn" id="copyBtn" title="Copy query">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyText">Copy</span>
+            </button>
+            <button class="icon-btn" id="downloadBtn" title="Download report">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Report
+            </button>
+          </div>
+        </div>
+        <pre class="optimized-code" id="optimizedQuery"><code></code></pre>
+      </div>
+
+      <!-- Explanation Card -->
+      <div class="result-card explain-card" id="explainCard">
+        <div class="card-header">
+          <span class="card-icon">🎓</span>
+          <h3>Beginner-Friendly Explanation</h3>
+        </div>
+        <div class="explain-text" id="explainText"></div>
+        <div class="explain-type">
+          <span class="type-badge" id="queryTypeBadge">SQL</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Error State -->
+    <div class="error-card" id="errorCard" style="display:none">
+      <div class="error-icon">⚠</div>
+      <h3>Analysis Failed</h3>
+      <p id="errorMsg">Something went wrong. Please try again.</p>
+      <button class="btn-retry" onclick="document.getElementById('analyzeBtn').click()">Retry</button>
+    </div>
+
+  </main>
+
+  <!-- History Drawer -->
+  <div class="history-overlay" id="historyOverlay"></div>
+  <aside class="history-drawer" id="historyDrawer">
+    <div class="drawer-header">
+      <h3>Query History</h3>
+      <button class="icon-btn" id="closeHistory">✕</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">No queries analyzed yet.<br/>Your history will appear here.</div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn-clear-history" id="clearHistoryBtn">Clear History</button>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <p>QueryMind AI · Powered by Google Gemini · Built with Flask</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
