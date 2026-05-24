@@ -1,0 +1,11 @@
+Render · YAML
+services:
+  - type: web
+    name: querymind-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+ 
